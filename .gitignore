@@ -1,0 +1,29 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Generated intermediate files & large STL/STEP exports (~480 MB; share via Releases/Printables)
+build/
+output/
+
+# Original Thingiverse archive extras not required by scripts
+MajorHardware_src_files/images/
+MajorHardware_src_files/files/*.SLDPRT
+
+# Note: MajorHardware_src_files/files/A12x25_Fan.{STEP,STL} (4.18 MB),
+# LICENSE.txt, and README.txt are kept tracked by default under CC BY
+# attribution so scripts work out of the box.
+# Uncomment the line below to exclude the entire donor folder instead:
+# MajorHardware_src_files/
+
+# Stale & personal renders
+renders/*.png
+renders/932414641_*.jpg
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

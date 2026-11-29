@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noctua NF-A12x25 Multi-Fan CAD Studio — Interactive Analyzer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b0f17' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23c97a4b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge badge-accent">Noctua NF-A12x25 Donor Hub</span>
+          <span class="badge badge-warn">Real STL Mesh + OEM-Calibrated 1D BEMT (Relative Estimate — Not 3D CFD)</span>
+        </div>
+        <h1>NF-A12x25 Multi-Fan Parametric CAD Studio</h1>
+        <p class="subtitle">
+          Interactive geometry inspector, 3D model viewer, GPU studio renders, and calibrated P–Q performance comparison against the factory Noctua NF-A12x25.
+        </p>
+      </div>
+      <div class="topbar-meta">
+        <div class="meta-chip">Hub Radius: <strong>25.925 mm</strong></div>
+        <div class="meta-chip">Tunnel ID: <strong>112.1 mm</strong></div>
+        <div class="meta-chip">Rotation: <strong>CCW (Inlet)</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Fan Selector Pills -->
+    <section class="selector-bar" aria-label="Fan Design Selector">
+      <div class="section-label">Select Design</div>
+      <div id="fanPills" class="pill-group"></div>
+    </section>
+
+    <!-- Showcase: 3D Viewer / GPU Renders + Live Inspector -->
+    <section class="showcase-grid">
+      <div class="card viewer-card">
+        <div class="viewer-toolbar">
+          <div class="tab-group">
+            <button id="mode3dBtn" class="tab-btn active" type="button">Interactive 3D</button>
+            <button id="modeRenderBtn" class="tab-btn" type="button">GPU Studio Renders</button>
+          </div>
+          <div id="viewer3dControls" class="control-pills">
+            <button id="spinToggleBtn" class="ctrl-btn active" type="button">Spin (CCW)</button>
+            <button id="shroudToggleBtn" class="ctrl-btn" type="button" hidden>Show Shroud</button>
+            <button id="ghostToggleBtn" class="ctrl-btn" type="button">OEM Ghost</button>
+            <button id="wireToggleBtn" class="ctrl-btn" type="button">Wireframe</button>
+            <button id="resetCamBtn" class="ctrl-btn" type="button">Reset View</button>
+          </div>
+          <div id="renderViewControls" class="control-pills" hidden></div>
+        </div>
+
+        <div id="stage3dWrap" class="stage-wrap">
+          <canvas id="threeCanvas"></canvas>
+          <div id="loaderOverlay" class="stage-overlay">Loading 3D GLB mesh...</div>
+          <div id="corsFallbackBanner" class="cors-banner" hidden>
+            <strong>3D GLB blocked on local <code>file://</code> URL</strong> — switch to <em>GPU Studio Renders</em> above or run:
+            <code>python -m http.server 8000 -d docs</code>
+          </div>
+          <div class="stage-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+        </div>
+
+        <div id="renderImgWrap" class="stage-wrap render-wrap" hidden>
+          <img id="renderPreviewImg" alt="GPU Studio Render" />
+        </div>
+      </div>
+
+      <aside class="card inspector-card">
+        <div class="inspector-header">
+          <div>
+            <span id="inspBadge" class="badge badge-accent">Design</span>
+            <h2 id="inspTitle">—</h2>
+            <p id="inspArch" class="insp-arch">—</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <span class="kpi-label">Est. Airflow @ Op Point</span>
+            <strong id="kpiFlow" class="kpi-val">—</strong>
+            <span id="kpiFlowDelta" class="kpi-delta">—</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Est. Static Pressure</span>
+            <strong id="kpiPress" class="kpi-val">—</strong>
+            <span id="kpiPressDelta" class="kpi-delta">—</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Effective Speed / Motor</span>
+            <strong id="kpiRpm" class="kpi-val">—</strong>
+            <span id="kpiPower" class="kpi-delta">—</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Acoustic Estimate</span>
+            <strong id="kpiNoise" class="kpi-val">—</strong>
+            <span id="kpiBpf" class="kpi-delta">—</span>
+          </div>
+        </div>
+
+        <h3 class="subhead">Measured STL Mesh Properties</h3>
+        <div class="spec-list">
+          <div class="spec-row"><span>Blades</span><strong id="specBlades">—</strong></div>
+          <div class="spec-row"><span>Mass (@ 1.2 g/cm³)</span><strong id="specMass">—</strong></div>
+          <div class="spec-row"><span>Rotational Inertia I<sub>zz</sub></span><strong id="specInertia">—</strong></div>
+          <div class="spec-row"><span>Axial Height / Z Span</span><strong id="specHeight">—</strong></div>
+          <div class="spec-row"><span>Single-Side Blade Area</span><strong id="specArea">—</strong></div>
+          <div class="spec-row"><span>Tip Clearance</span><strong id="specClear">—</strong></div>
+          <div class="spec-row"><span>4-Strut Harmonic Check</span><strong id="specHarmonic">—</strong></div>
+        </div>
+
+        <div class="notes-box">
+          <strong>Print &amp; Fit Note:</strong>
+          <span id="inspNotes">—</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Operating Point Controls -->
+    <section class="card sim-controls">
+      <div class="sim-control-block">
+        <div class="sim-label-row">
+          <label for="rpmSlider">Target Fan Speed</label>
+          <strong id="rpmValLabel">2000 RPM</strong>
+        </div>
+        <input id="rpmSlider" type="range" min="600" max="2500" step="50" value="2000" />
+        <div class="scale-ticks"><span>600 RPM</span><span>1500 RPM</span><span>2000 RPM (OEM Max)</span><span>2500 RPM</span></div>
+      </div>
+
+      <div class="sim-control-block">
+        <div class="sim-label-row">
+          <label for="resSlider">System Airflow Resistance (ΔP = k·Q²)</label>
+          <strong id="resValLabel">240/360 Radiator</strong>
+        </div>
+        <input id="resSlider" type="range" min="2" max="110" step="1" value="45" />
+        <div id="resPresets" class="preset-row"></div>
+      </div>
+
+      <div class="sim-control-block motor-toggle-block">
+        <label class="switch-label">
+          <input id="motorCapToggle" type="checkbox" checked />
+          <span>Enforce 1.68 W Stock Noctua Motor Limit</span>
+        </label>
+        <p class="small-muted">
+          When enabled, heavier high-pitch designs cap below target RPM if estimated shaft+copper draw exceeds the stock 1.68 W A12x25 motor limit.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2x2 Interactive Charts -->
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h3>Estimated P–Q Curve &amp; Operating Points</h3>
+          <span class="chart-sub">Static Pressure (mm H₂O) vs Airflow (m³/h) at active RPM / motor cap</span>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="pqChart"></canvas></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h3>Operating Point Delta vs Original Noctua OEM</h3>
+          <span class="chart-sub">Percentage change at the currently selected load resistance &amp; speed</span>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="deltaChart"></canvas></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h3>Measured Radial Blade Pitch β(r)</h3>
+          <span class="chart-sub">Directly sampled from STL face normals across r = 27 .. 54 mm</span>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="pitchChart"></canvas></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h3>Measured Radial Solidity σ(r)</h3>
+          <span class="chart-sub">Blade chord-to-pitch density sampled directly from STL meshes</span>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="solidityChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Comparison Matrix -->
+    <section class="card table-card">
+      <div class="chart-head">
+        <h3>Full Comparison Matrix (Live @ <span id="matrixSub">2000 RPM · Radiator</span>)</h3>
+        <span class="chart-sub">Click any row to inspect in 3D</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Design</th>
+              <th>Blades</th>
+              <th>Mass (g)</th>
+              <th>Height (mm)</th>
+              <th>Inertia I<sub>zz</sub></th>
+              <th>Q<sub>max</sub> (m³/h)</th>
+              <th>ΔP<sub>max</sub> (mmH₂O)</th>
+              <th>Op Flow (m³/h)</th>
+              <th>Op Press (mmH₂O)</th>
+              <th>Eff RPM</th>
+              <th>Power (W)</th>
+              <th>Est dB(A)</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>
+      <strong>Disclaimer:</strong> All geometry metrics (mass, inertia, blade angles, solidity) are measured directly from the exported STL meshes.
+      Aerodynamic P–Q, motor cap, and noise numbers are <strong>OEM-calibrated 1D BEMT estimates</strong> relative to Noctua NF-A12x25 specs (2000 RPM: 102.1 m³/h, 2.34 mm H₂O, 1.68 W, 22.6 dBA) — useful for comparing trends, not a substitute for 3D CFD or anemometer bench testing.
+    </p>
+    <p>
+      <strong>License &amp; Credits:</strong> Copyright © 2026 <strong>Olai Sundal Mjelde &amp; Olav Alexander Mjelde</strong> —
+      Licensed under <a href="../LICENSE">CC BY-NC-SA 4.0</a>. Donor motor hub geometry reused from
+      <a href="https://www.thingiverse.com/thing:5893432" target="_blank" rel="noopener">MajorHardware (Thingiverse #5893432, CC BY)</a>.
+    </p>
+  </footer>
+
+  <script src="data/fan_data.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

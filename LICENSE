@@ -1,0 +1,40 @@
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+SPDX-License-Identifier: CC-BY-NC-SA-4.0
+
+Copyright (c) 2026 Olai Sundal Mjelde & Olav Alexander Mjelde
+
+All original Python CAD generator scripts (`scripts/`), parametric blade and
+shroud designs, 3D geometries, rendered previews (`renders/`), and project
+documentation created by the authors in this repository are licensed under the
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+
+You are free to:
+  * Share — copy and redistribute the material in any medium or format.
+  * Adapt — remix, transform, and build upon the material.
+
+Under the following terms:
+  * Attribution — You must give appropriate credit to Olai Sundal Mjelde &
+    Olav Alexander Mjelde, provide a link to the license, and indicate if
+    changes were made.
+  * NonCommercial — You may not use the material for commercial purposes
+    without explicit permission from the copyright holders.
+  * ShareAlike — If you remix, transform, or build upon the material, you must
+    distribute your contributions under the same license as the original.
+
+Full legal code:
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+================================================================================
+Third-Party Attribution
+================================================================================
+
+Donor Hub Geometry (`MajorHardware_src_files/files/A12x25_Fan.STEP`, `MajorHardware_src_files/files/A12x25_Fan.STL`):
+  * Original Model: "A12x25" replacement fan by MajorHardware
+  * Source: https://www.thingiverse.com/thing:5893432
+  * License: Creative Commons - Attribution (CC BY)
+
+Only the original motor hub sleeve (ribbed inner bore and outer hub wall) from
+MajorHardware's model is reused and preserved verbatim so the custom rotors fit
+the Noctua NF-A12x25 motor housing. All blades, spinners, shrouds, and CAD
+generation scripts in this project are original works by Olai Sundal Mjelde &
+Olav Alexander Mjelde.

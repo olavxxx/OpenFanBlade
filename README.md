@@ -2,6 +2,8 @@
 
 [![Live 3D Analyzer](https://img.shields.io/badge/Live_3D_Analyzer-olavxxx.github.io%2FOpenFanBlade-4f9cf9?logo=github)](https://olavxxx.github.io/OpenFanBlade/)
 
+**Live demo:** https://olavxxx.github.io/OpenFanBlade/
+
 Modular `build123d` + `manifold3d` parametric CAD studio for generating, verifying, and rendering custom 3D-printable replacement rotors (and a bolt-on front shroud) for the **Noctua NF-A12x25** frame.
 
 Every rotor preserves the exact donor motor hub sleeve (`R_hub = 25.925 mm`, ribbed inner bore, and CCW inlet rotation direction) from MajorHardware's NF-A12x25 model while building custom B-rep `.STEP` and watertight single-body `.STL` fan architectures around it.
@@ -93,6 +95,8 @@ blender -b --python scripts/blender_render.py -- output/A12x25_turbo_mixedflow_i
 
 ### 6. Interactive Web Analyzer & 3D Viewer (`docs/`)
 A static GitHub Pages dashboard lives in [`docs/`](docs/index.html) (`5.6 MB` total) with a Three.js 3D viewer, GPU studio renders, real STL radial geometry measurements, and an OEM-calibrated 1D BEMT + 1.68 W motor-limit estimator:
+
+**▶ Live site: https://olavxxx.github.io/OpenFanBlade/**
 ```powershell
 # Launch local viewer (auto-opens browser) or rebuild web assets:
 .\.venv\Scripts\python scripts\serve_docs.py
@@ -102,7 +106,7 @@ blender -b --python scripts/export_web_assets.py
 # Alternative stdlib server without auto-opening browser:
 .\.venv\Scripts\python -m http.server 8000 -d docs
 ```
-To host it on GitHub Pages: open repository **Settings → Pages → Deploy from a branch (`main` / `docs`)**.
+To host it on GitHub Pages: open repository **Settings → Pages → Deploy from a branch (`main` / `docs`)**. This repo is already configured — the live URL is https://olavxxx.github.io/OpenFanBlade/.
 
 ---
 

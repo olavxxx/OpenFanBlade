@@ -1,5 +1,7 @@
 # Noctua NF-A12x25 Multi-Fan Parametric CAD Studio
 
+[![Live 3D Analyzer](https://img.shields.io/badge/Live_3D_Analyzer-olavxxx.github.io%2FOpenFanBlade-4f9cf9?logo=github)](https://olavxxx.github.io/OpenFanBlade/)
+
 Modular `build123d` + `manifold3d` parametric CAD studio for generating, verifying, and rendering custom 3D-printable replacement rotors (and a bolt-on front shroud) for the **Noctua NF-A12x25** frame.
 
 Every rotor preserves the exact donor motor hub sleeve (`R_hub = 25.925 mm`, ribbed inner bore, and CCW inlet rotation direction) from MajorHardware's NF-A12x25 model while building custom B-rep `.STEP` and watertight single-body `.STL` fan architectures around it.
